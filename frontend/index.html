@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare - Gestão de Clínica Veterinária</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🐾 VetCare — Sistema de Clínica Veterinária</h1>
+        <p>Gestão de Pacientes, Atendimentos e Histórico Clínico</p>
+    </header>
+
+    <main class="container">
+        <!-- Secção 1: Cadastro de Animais -->
+        <section class="card">
+            <h2>1. Cadastrar Novo Animal</h2>
+            <form id="form-animal">
+                <div class="form-group">
+                    <label for="nome">Nome do Animal *</label>
+                    <input type="text" id="nome" placeholder="Ex: Rex" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="especie">Espécie *</label>
+                        <select id="especie" required>
+                            <option value="Cão">Cão</option>
+                            <option value="Gato">Gato</option>
+                            <option value="Ave">Ave</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="raca">Raça</label>
+                        <input type="text" id="raca" placeholder="Ex: Labrador">
+                    </div>
+                    <div class="form-group">
+                        <label for="idade">Idade (anos)</label>
+                        <input type="number" id="idade" min="0" placeholder="Ex: 3">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nome_tutor">Nome do Tutor *</label>
+                        <input type="text" id="nome_tutor" placeholder="Ex: João Silva" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefone_tutor">Telefone do Tutor</label>
+                        <input type="text" id="telefone_tutor" placeholder="Ex: (18) 99999-9999">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Cadastrar Animal</button>
+            </form>
+        </section>
+
+        <!-- Secção 2: Registo de Serviços Realizados -->
+        <section class="card">
+            <h2>2. Registar Serviço Realizado</h2>
+            <form id="form-servico">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="select-animal-servico">Selecionar Animal *</label>
+                        <select id="select-animal-servico" required>
+                            <option value="">-- Selecione um animal --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo_servico">Tipo de Serviço *</label>
+                        <select id="tipo_servico" required>
+                            <option value="Consulta">Consulta</option>
+                            <option value="Exame">Exame</option>
+                            <option value="Vacina">Vacina</option>
+                            <option value="Cirurgia">Cirurgia</option>
+                            <option value="Banho e Tosa">Banho e Tosa</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="descricao">Descrição / Diagnóstico *</label>
+                    <textarea id="descricao" rows="2" placeholder="Descreva os procedimentos realizados..." required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="valor">Valor (R$)</label>
+                        <input type="number" id="valor" step="0.01" min="0" placeholder="Ex: 120.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="data_servico">Data do Atendimento *</label>
+                        <input type="date" id="data_servico" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-success">Registar Serviço</button>
+            </form>
+        </section>
+
+        <!-- Secção 3: Consulta de Histórico por Animal -->
+        <section class="card full-width">
+            <h2>3. Consultar Histórico de Serviços por Animal</h2>
+            <div class="consulta-bar">
+                <select id="select-animal-historico">
+                    <option value="">-- Escolha um animal para ver o histórico --</option>
+                </select>
+                <button id="btn-buscar-historico" class="btn-secondary">Consultar Histórico</button>
+            </div>
+
+            <div id="info-animal" class="info-box hidden"></div>
+
+            <table id="tabela-historico" class="hidden">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Tipo de Serviço</th>
+                        <th>Descrição</th>
+                        <th>Valor (R$)</th>
+                    </tr>
+                </thead>
+                <tbody id="corpo-tabela-historico"></tbody>
+            </table>
+            <p id="msg-sem-historico" class="hidden">Nenhum serviço registado para este animal ainda.</p>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
