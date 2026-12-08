@@ -1,4 +1,4 @@
-const API_URL = '';
+const API_URL = window.location.origin;
 let listaAnimais = [];
 
 // Carrega os animais nas listas de seleção assim que a página abre
