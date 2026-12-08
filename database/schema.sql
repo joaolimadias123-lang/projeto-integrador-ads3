@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS animais (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     nome TEXT NOT NULL,
     especie TEXT NOT NULL,
     raca TEXT,
@@ -9,11 +9,10 @@ CREATE TABLE IF NOT EXISTS animais (
 );
 
 CREATE TABLE IF NOT EXISTS servicos (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    animal_id INTEGER NOT NULL,
+    id SERIAL PRIMARY KEY,
+    animal_id INTEGER NOT NULL REFERENCES animais(id) ON DELETE CASCADE,
     tipo_servico TEXT NOT NULL,
     descricao TEXT NOT NULL,
-    valor REAL,
-    data_servico TEXT NOT NULL,
-    FOREIGN KEY (animal_id) REFERENCES animais(id)
+    valor NUMERIC(10, 2),
+    data_servico TEXT NOT NULL
 );
