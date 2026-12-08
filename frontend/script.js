@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000';
+const API_URL = '';
 let listaAnimais = [];
 
 // Carrega os animais nas listas de seleção assim que a página abre
