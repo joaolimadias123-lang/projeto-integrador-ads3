@@ -8,15 +8,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <!-- Cabeçalho estilo editorial moderno -->
+    <!-- Cabeçalho superior -->
     <header class="topbar">
         <div class="topbar-inner">
             <nav class="nav-links" aria-label="Navegação principal">
                 <button type="button" class="nav-tab active" data-tab="agenda">VetAgenda</button>
                 <button type="button" class="nav-tab" data-tab="pacientes">Pacientes & Tutores</button>
                 <button type="button" class="nav-tab" data-tab="historico">Histórico Clínico</button>
+                <button type="button" class="nav-tab" data-tab="dashboard">Dashboard</button>
             </nav>
 
             <div class="brand">
@@ -145,6 +147,81 @@
 
             <div id="resultadoHistorico" class="history-list">
                 <div class="empty-state">Escolha um paciente acima para listar os registros clínicos.</div>
+            </div>
+        </section>
+
+        <!-- ABA 4: DASHBOARD ANALÍTICO -->
+        <section id="tab-dashboard" class="tab-panel">
+            <div class="section-header">
+                <div>
+                    <h2>Dashboard Gerencial da Clínica</h2>
+                    <p>Análise de volume por tipo de procedimento, distribuição por espécie e taxa de execução.</p>
+                </div>
+                <div class="dash-legend">
+                    <span><i class="dot dot-total"></i> Total Registrado</span>
+                    <span><i class="dot dot-exec"></i> Realizados</span>
+                </div>
+            </div>
+
+            <div class="dash-grid-2">
+                <!-- Card 1: Por Tipo de Procedimento -->
+                <div class="dash-card">
+                    <h3>Por tipo de procedimento</h3>
+                    <div class="chart-wrap">
+                        <canvas id="chartTipoServico"></canvas>
+                    </div>
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Total</th>
+                                <th>Realizados</th>
+                                <th>Receita</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashTabelaTipos"></tbody>
+                    </table>
+                </div>
+
+                <!-- Card 2: Por Espécie de Paciente -->
+                <div class="dash-card">
+                    <h3>Por espécie de paciente</h3>
+                    <div class="chart-wrap">
+                        <canvas id="chartEspecie"></canvas>
+                    </div>
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>Espécie</th>
+                                <th>Pacientes</th>
+                                <th>Atendimentos</th>
+                                <th>Realizados</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashTabelaEspecies"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Card 3: Acompanhamento por Paciente / Tutor -->
+            <div class="dash-card dash-card-full">
+                <h3>Acompanhamento por paciente e tutor</h3>
+                <p class="dash-subtitle">Taxa de conclusão de atendimentos registrados por paciente.</p>
+                <div class="table-wrap-clean">
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>Paciente / Tutor</th>
+                                <th>Total</th>
+                                <th>Realizados</th>
+                                <th>Taxa de Execução</th>
+                                <th>Cancelados</th>
+                                <th>Valor Realizado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashTabelaPacientes"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
     </main>

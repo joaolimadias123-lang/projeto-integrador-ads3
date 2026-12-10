@@ -1,6 +1,8 @@
 let listaAnimais = [];
 let listaServicos = [];
 let filtroStatusAtual = 'Todos';
+let chartTiposInstance = null;
+let chartEspeciesInstance = null;
 
 function mostrarToast(mensagem) {
     const toast = document.getElementById('toast');
@@ -30,6 +32,9 @@ function ativarAba(nomeAba) {
     document.querySelectorAll('.tab-panel').forEach((panel) => {
         panel.classList.toggle('active', panel.id === `tab-${nomeAba}`);
     });
+    if (nomeAba === 'dashboard') {
+        renderizarDashboard();
+    }
 }
 
 document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -81,6 +86,7 @@ async function carregarDados() {
         preencherSelectsAnimais();
         renderizarTabelaServicos();
         renderizarTabelaPacientes();
+        renderizarDashboard();
     } catch (erro) {
         console.error(erro);
         mostrarToast('Erro ao carregar dados do servidor.');
@@ -101,7 +107,6 @@ function atualizarIndicadores() {
 function preencherSelectsAnimais() {
     const selectServico = document.getElementById('servicoAnimalId');
     const selectHistorico = document.getElementById('selectAnimalHistorico');
-
     const valorHistAtual = selectHistorico.value;
 
     selectServico.innerHTML = '<option value="">-- Selecione um paciente --</option>';
@@ -351,8 +356,164 @@ document.getElementById('btnConsultarHistorico').addEventListener('click', () =>
 
 function verHistoricoDirect(animalId) {
     ativarAba('historico');
-    document.getElementById('selectAnimalHistorico').value = String(animalId);
+    const select = document.getElementById('selectAnimalHistorico');
+    select.value = String(animalId);
     consultarHistorico(animalId);
+}
+
+// ==========================================
+// DASHBOARD GERENCIAL (GRÁFICOS E TABELAS)
+// ==========================================
+function renderizarDashboard() {
+    if (typeof Chart === 'undefined') return;
+
+    // 1. Agrupamento por Tipo de Procedimento
+    const tiposBase = ['Consulta', 'Exame', 'Cirurgia', 'Vacinação'];
+    const resumoTipos = tiposBase.map((tipo) => {
+        const itens = listaServicos.filter((s) => s.tipo_servico === tipo);
+        const realizados = itens.filter((s) => s.status === 'Realizado');
+        const receita = realizados.reduce((acc, s) => acc + (Number(s.valor) || 0), 0);
+        return {
+            tipo,
+            total: itens.length,
+            realizados: realizados.length,
+            receita
+        };
+    });
+
+    document.getElementById('dashTabelaTipos').innerHTML = resumoTipos.map((r) => `
+        <tr>
+            <td><strong>${r.tipo}</strong></td>
+            <td>${r.total}</td>
+            <td>${r.realizados}</td>
+            <td>${formatarMoeda(r.receita)}</td>
+        </tr>
+    `).join('');
+
+    const ctxTipos = document.getElementById('chartTipoServico');
+    if (ctxTipos) {
+        if (chartTiposInstance) chartTiposInstance.destroy();
+        chartTiposInstance = new Chart(ctxTipos, {
+            type: 'bar',
+            data: {
+                labels: resumoTipos.map((r) => r.tipo),
+                datasets: [
+                    {
+                        label: 'Total Registrado',
+                        data: resumoTipos.map((r) => r.total),
+                        backgroundColor: '#cbd5e1',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Realizados',
+                        data: resumoTipos.map((r) => r.realizados),
+                        backgroundColor: '#16a34a',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, ticks: { stepSize: 1 } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // 2. Agrupamento por Espécie
+    const especiesUnicas = [...new Set(['Cão', 'Gato', ...listaAnimais.map((a) => a.especie)])];
+    const resumoEspecies = especiesUnicas.map((esp) => {
+        const pets = listaAnimais.filter((a) => a.especie === esp);
+        const servs = listaServicos.filter((s) => s.animal_especie === esp);
+        const execs = servs.filter((s) => s.status === 'Realizado');
+        return {
+            especie: esp,
+            pacientes: pets.length,
+            total: servs.length,
+            realizados: execs.length
+        };
+    });
+
+    document.getElementById('dashTabelaEspecies').innerHTML = resumoEspecies.map((r) => `
+        <tr>
+            <td><strong>${r.especie}</strong></td>
+            <td>${r.pacientes}</td>
+            <td>${r.total}</td>
+            <td>${r.realizados}</td>
+        </tr>
+    `).join('');
+
+    const ctxEspecies = document.getElementById('chartEspecie');
+    if (ctxEspecies) {
+        if (chartEspeciesInstance) chartEspeciesInstance.destroy();
+        chartEspeciesInstance = new Chart(ctxEspecies, {
+            type: 'bar',
+            data: {
+                labels: resumoEspecies.map((r) => r.especie),
+                datasets: [
+                    {
+                        label: 'Total Registrado',
+                        data: resumoEspecies.map((r) => r.total),
+                        backgroundColor: '#cbd5e1',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Realizados',
+                        data: resumoEspecies.map((r) => r.realizados),
+                        backgroundColor: '#16a34a',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // 3. Tabela de Desempenho / Execução por Paciente
+    const tbodyPacientes = document.getElementById('dashTabelaPacientes');
+    if (listaAnimais.length === 0) {
+        tbodyPacientes.innerHTML = '<tr><td colspan="6" class="empty-cell">Nenhum paciente cadastrado ainda.</td></tr>';
+        return;
+    }
+
+    tbodyPacientes.innerHTML = listaAnimais.map((animal) => {
+        const servs = listaServicos.filter((s) => s.animal_id === animal.id);
+        const realizados = servs.filter((s) => s.status === 'Realizado');
+        const cancelados = servs.filter((s) => s.status === 'Cancelado').length;
+        const pct = servs.length > 0 ? ((realizados.length / servs.length) * 100).toFixed(1) : '0.0';
+        const valorTotal = realizados.reduce((acc, s) => acc + (Number(s.valor) || 0), 0);
+
+        return `
+            <tr>
+                <td><strong>${animal.nome}</strong> <small style="color:#6b7280">(${animal.nome_tutor})</small></td>
+                <td>${servs.length}</td>
+                <td>${realizados.length}</td>
+                <td>
+                    <div class="progress-cell">
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: ${pct}%"></div>
+                        </div>
+                        <span class="progress-text">${pct.replace('.', ',')}%</span>
+                    </div>
+                </td>
+                <td>${cancelados}</td>
+                <td><strong>${formatarMoeda(valorTotal)}</strong></td>
+            </tr>
+        `;
+    }).join('');
 }
 
 // Inicialização
