@@ -24,9 +24,15 @@
 
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: var(--bg-page);
     color: var(--text-primary);
     line-height: 1.5;
+    min-height: 100vh;
+    background-color: #eef6f5;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(0, 168, 150, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(2, 128, 144, 0.09) 0%, transparent 45%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%2300a896' fill-opacity='0.065'%3E%3Ccircle cx='35' cy='38' r='7'/%3E%3Ccircle cx='23' cy='26' r='3.5'/%3E%3Ccircle cx='32' cy='21' r='3.5'/%3E%3Ccircle cx='42' cy='22' r='3.5'/%3E%3Ccircle cx='49' cy='29' r='3.5'/%3E%3Cpath d='M98 28h6v10h10v6h-10v10h-6V44H88v-6h10V28z'/%3E%3Ccircle cx='102' cy='104' r='7'/%3E%3Ccircle cx='90' cy='92' r='3.5'/%3E%3Ccircle cx='99' cy='87' r='3.5'/%3E%3Ccircle cx='109' cy='88' r='3.5'/%3E%3Ccircle cx='116' cy='95' r='3.5'/%3E%3Cpath d='M32 96h6v10h10v6H38v10h-6v-10H22v-6h10V96z'/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed;
 }
 
 .topbar {
