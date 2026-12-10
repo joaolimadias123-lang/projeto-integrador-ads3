@@ -1,125 +1,263 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VetCare - Gestão de Clínica Veterinária</title>
+    <title>VetCare — Gestão Clínica Veterinária</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <h1>🐾 VetCare — Sistema de Clínica Veterinária</h1>
-        <p>Gestão de Pacientes, Atendimentos e Histórico Clínico</p>
+    <!-- Cabeçalho estilo editorial moderno -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <nav class="nav-links" aria-label="Navegação principal">
+                <button type="button" class="nav-tab active" data-tab="agenda">VetAgenda</button>
+                <button type="button" class="nav-tab" data-tab="pacientes">Pacientes & Tutores</button>
+                <button type="button" class="nav-tab" data-tab="historico">Histórico Clínico</button>
+            </nav>
+
+            <div class="brand">
+                <span class="brand-kicker">SISTEMA DE GESTÃO</span>
+                <div class="brand-title">
+                    <span class="brand-icon" aria-hidden="true">🐾</span>
+                    <span>Clínica Veterinária</span>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <button type="button" class="btn-pill btn-outline" id="btnAbrirModalPaciente">+ Novo Paciente</button>
+                <button type="button" class="btn-pill btn-dark" id="btnAbrirModalServico">+ Agendar / Serviço</button>
+            </div>
+        </div>
+        <div class="topbar-accent"></div>
     </header>
 
     <main class="container">
-        <!-- Secção 1: Cadastro de Animais -->
-        <section class="card">
-            <h2>1. Cadastrar Novo Animal</h2>
-            <form id="form-animal">
-                <div class="form-group">
-                    <label for="nome">Nome do Animal *</label>
-                    <input type="text" id="nome" placeholder="Ex: Rex" required>
+        <!-- Indicadores Rápidos -->
+        <section class="kpi-grid" aria-label="Resumo da clínica">
+            <div class="kpi-card">
+                <span class="kpi-label">Pacientes Cadastrados</span>
+                <strong class="kpi-value" id="kpiPacientes">0</strong>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Consultas Agendadas</span>
+                <strong class="kpi-value kpi-teal" id="kpiAgendados">0</strong>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Serviços Realizados</span>
+                <strong class="kpi-value" id="kpiRealizados">0</strong>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Receita Realizada</span>
+                <strong class="kpi-value" id="kpiFaturamento">R$ 0,00</strong>
+            </div>
+        </section>
+
+        <!-- ABA 1: AGENDA E ATENDIMENTOS -->
+        <section id="tab-agenda" class="tab-panel active">
+            <div class="section-header">
+                <div>
+                    <h2>Agenda & Atendimentos</h2>
+                    <p>Gerencie consultas agendadas, exames e cirurgias com atualização de status em um clique.</p>
                 </div>
+                <div class="filter-group">
+                    <button type="button" class="filter-chip active" data-status="Todos">Todos</button>
+                    <button type="button" class="filter-chip" data-status="Agendado">Agendados</button>
+                    <button type="button" class="filter-chip" data-status="Realizado">Realizados</button>
+                    <button type="button" class="filter-chip" data-status="Cancelado">Cancelados</button>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Paciente</th>
+                            <th>Tutor / Contato</th>
+                            <th>Procedimento</th>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaServicosBody">
+                        <tr>
+                            <td colspan="8" class="empty-cell">Carregando atendimentos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ABA 2: PACIENTES E GESTÃO DE TUTORES -->
+        <section id="tab-pacientes" class="tab-panel">
+            <div class="section-header">
+                <div>
+                    <h2>Pacientes & Gestão de Tutores</h2>
+                    <p>Consulte e edite os dados dos animais e informações de contato dos responsáveis.</p>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="buscaPacienteTutor" placeholder="Buscar por nome do pet ou tutor...">
+                </div>
+            </div>
+
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Espécie / Raça</th>
+                            <th>Idade</th>
+                            <th>Tutor Responsável</th>
+                            <th>Telefone de Contato</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaPacientesBody">
+                        <tr>
+                            <td colspan="6" class="empty-cell">Carregando pacientes...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ABA 3: HISTÓRICO CLÍNICO POR ANIMAL -->
+        <section id="tab-historico" class="tab-panel">
+            <div class="section-header">
+                <div>
+                    <h2>Histórico Clínico por Animal</h2>
+                    <p>Selecione um paciente para visualizar todo o prontuário de consultas, exames e cirurgias.</p>
+                </div>
+            </div>
+
+            <div class="history-bar">
+                <select id="selectAnimalHistorico">
+                    <option value="">-- Selecione um paciente --</option>
+                </select>
+                <button type="button" class="btn-pill btn-dark" id="btnConsultarHistorico">Consultar Prontuário</button>
+            </div>
+
+            <div id="resultadoHistorico" class="history-list">
+                <div class="empty-state">Escolha um paciente acima para listar os registros clínicos.</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: CADASTRAR / EDITAR PACIENTE E TUTOR -->
+    <div class="modal-backdrop" id="modalPaciente" aria-hidden="true">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="tituloModalPaciente">Cadastrar Novo Paciente & Tutor</h3>
+                <button type="button" class="modal-close" data-close="modalPaciente">&times;</button>
+            </div>
+            <form id="formPaciente" class="modal-form">
+                <input type="hidden" id="pacienteId">
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="especie">Espécie *</label>
-                        <select id="especie" required>
+                        <label for="animalNome">Nome do Animal *</label>
+                        <input type="text" id="animalNome" required placeholder="Ex: Melzinha">
+                    </div>
+                    <div class="form-group">
+                        <label for="animalEspecie">Espécie *</label>
+                        <select id="animalEspecie" required>
                             <option value="Cão">Cão</option>
                             <option value="Gato">Gato</option>
                             <option value="Ave">Ave</option>
+                            <option value="Roedor">Roedor</option>
                             <option value="Outro">Outro</option>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label for="raca">Raça</label>
-                        <input type="text" id="raca" placeholder="Ex: Labrador">
-                    </div>
-                    <div class="form-group">
-                        <label for="idade">Idade (anos)</label>
-                        <input type="number" id="idade" min="0" placeholder="Ex: 3">
-                    </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="nome_tutor">Nome do Tutor *</label>
-                        <input type="text" id="nome_tutor" placeholder="Ex: João Silva" required>
+                        <label for="animalRaca">Raça</label>
+                        <input type="text" id="animalRaca" placeholder="Ex: Pinscher / SRD">
                     </div>
                     <div class="form-group">
-                        <label for="telefone_tutor">Telefone do Tutor</label>
-                        <input type="text" id="telefone_tutor" placeholder="Ex: (18) 99999-9999">
+                        <label for="animalIdade">Idade (anos)</label>
+                        <input type="number" id="animalIdade" min="0" max="40" placeholder="Ex: 7">
                     </div>
                 </div>
-                <button type="submit" class="btn-primary">Cadastrar Animal</button>
+                <hr class="divider">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tutorNome">Nome do Tutor *</label>
+                        <input type="text" id="tutorNome" required placeholder="Ex: João Vitor">
+                    </div>
+                    <div class="form-group">
+                        <label for="tutorTelefone">Telefone / WhatsApp</label>
+                        <input type="text" id="tutorTelefone" placeholder="Ex: (18) 99806-2898">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-pill btn-outline" data-close="modalPaciente">Cancelar</button>
+                    <button type="submit" class="btn-pill btn-dark" id="btnSalvarPaciente">Salvar Cadastro</button>
+                </div>
             </form>
-        </section>
+        </div>
+    </div>
 
-        <!-- Secção 2: Registo de Serviços Realizados -->
-        <section class="card">
-            <h2>2. Registar Serviço Realizado</h2>
-            <form id="form-servico">
+    <!-- MODAL: AGENDAR CONSULTA OU REGISTRAR SERVIÇO -->
+    <div class="modal-backdrop" id="modalServico" aria-hidden="true">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Agendar Consulta ou Registrar Serviço</h3>
+                <button type="button" class="modal-close" data-close="modalServico">&times;</button>
+            </div>
+            <form id="formServico" class="modal-form">
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="select-animal-servico">Selecionar Animal *</label>
-                        <select id="select-animal-servico" required>
-                            <option value="">-- Selecione um animal --</option>
+                        <label for="servicoAnimalId">Paciente *</label>
+                        <select id="servicoAnimalId" required>
+                            <option value="">-- Selecione um paciente --</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="tipo_servico">Tipo de Serviço *</label>
-                        <select id="tipo_servico" required>
+                        <label for="servicoStatus">Status *</label>
+                        <select id="servicoStatus" required>
+                            <option value="Agendado">Agendado (Consulta Futura)</option>
+                            <option value="Realizado">Realizado (Já Concluído)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="servicoTipo">Tipo de Procedimento *</label>
+                        <select id="servicoTipo" required>
                             <option value="Consulta">Consulta</option>
                             <option value="Exame">Exame</option>
-                            <option value="Vacina">Vacina</option>
                             <option value="Cirurgia">Cirurgia</option>
-                            <option value="Banho e Tosa">Banho e Tosa</option>
+                            <option value="Vacinação">Vacinação</option>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="servicoData">Data *</label>
+                        <input type="date" id="servicoData" required>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="descricao">Descrição / Diagnóstico *</label>
-                    <textarea id="descricao" rows="2" placeholder="Descreva os procedimentos realizados..." required></textarea>
+                    <label for="servicoValor">Valor (R$)</label>
+                    <input type="number" id="servicoValor" step="0.01" min="0" placeholder="Ex: 150.00">
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="valor">Valor (R$)</label>
-                        <input type="number" id="valor" step="0.01" min="0" placeholder="Ex: 120.00">
-                    </div>
-                    <div class="form-group">
-                        <label for="data_servico">Data do Atendimento *</label>
-                        <input type="date" id="data_servico" required>
-                    </div>
+                <div class="form-group">
+                    <label for="servicoDescricao">Descrição / Observações Clínicas *</label>
+                    <textarea id="servicoDescricao" rows="3" required placeholder="Descreva o motivo do agendamento ou os procedimentos realizados..."></textarea>
                 </div>
-                <button type="submit" class="btn-success">Registar Serviço</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn-pill btn-outline" data-close="modalServico">Cancelar</button>
+                    <button type="submit" class="btn-pill btn-dark">Confirmar Registro</button>
+                </div>
             </form>
-        </section>
+        </div>
+    </div>
 
-        <!-- Secção 3: Consulta de Histórico por Animal -->
-        <section class="card full-width">
-            <h2>3. Consultar Histórico de Serviços por Animal</h2>
-            <div class="consulta-bar">
-                <select id="select-animal-historico">
-                    <option value="">-- Escolha um animal para ver o histórico --</option>
-                </select>
-                <button id="btn-buscar-historico" class="btn-secondary">Consultar Histórico</button>
-            </div>
-
-            <div id="info-animal" class="info-box hidden"></div>
-
-            <table id="tabela-historico" class="hidden">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Tipo de Serviço</th>
-                        <th>Descrição</th>
-                        <th>Valor (R$)</th>
-                    </tr>
-                </thead>
-                <tbody id="corpo-tabela-historico"></tbody>
-            </table>
-            <p id="msg-sem-historico" class="hidden">Nenhum serviço registado para este animal ainda.</p>
-        </section>
-    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="script.js"></script>
 </body>
