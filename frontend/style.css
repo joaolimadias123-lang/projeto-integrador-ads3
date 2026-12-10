@@ -215,6 +215,34 @@ body {
     margin-top: 2px;
 }
 
+.filters-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.date-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.date-filter input[type="date"] {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    color: var(--text-primary);
+}
+
 .filter-group {
     display: flex;
     gap: 8px;

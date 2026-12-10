@@ -65,11 +65,20 @@
                     <h2>Agenda & Atendimentos</h2>
                     <p>Gerencie consultas agendadas, exames e cirurgias com atualização de status em um clique.</p>
                 </div>
-                <div class="filter-group">
-                    <button type="button" class="filter-chip active" data-status="Todos">Todos</button>
-                    <button type="button" class="filter-chip" data-status="Agendado">Agendados</button>
-                    <button type="button" class="filter-chip" data-status="Realizado">Realizados</button>
-                    <button type="button" class="filter-chip" data-status="Cancelado">Cancelados</button>
+                <div class="filters-bar">
+                    <div class="date-filter">
+                        <label for="agendaDataInicio">De:</label>
+                        <input type="date" id="agendaDataInicio">
+                        <label for="agendaDataFim">Até:</label>
+                        <input type="date" id="agendaDataFim">
+                        <button type="button" class="btn-mini" id="btnLimparDatasAgenda">Limpar</button>
+                    </div>
+                    <div class="filter-group">
+                        <button type="button" class="filter-chip active" data-status="Todos">Todos</button>
+                        <button type="button" class="filter-chip" data-status="Agendado">Agendados</button>
+                        <button type="button" class="filter-chip" data-status="Realizado">Realizados</button>
+                        <button type="button" class="filter-chip" data-status="Cancelado">Cancelados</button>
+                    </div>
                 </div>
             </div>
 
@@ -157,9 +166,18 @@
                     <h2>Dashboard Gerencial da Clínica</h2>
                     <p>Análise de volume por tipo de procedimento, distribuição por espécie e taxa de execução.</p>
                 </div>
-                <div class="dash-legend">
-                    <span><i class="dot dot-total"></i> Total Registrado</span>
-                    <span><i class="dot dot-exec"></i> Realizados</span>
+                <div class="filters-bar">
+                    <div class="date-filter">
+                        <label for="dashDataInicio">De:</label>
+                        <input type="date" id="dashDataInicio">
+                        <label for="dashDataFim">Até:</label>
+                        <input type="date" id="dashDataFim">
+                        <button type="button" class="btn-mini" id="btnLimparDatasDash">Limpar</button>
+                    </div>
+                    <div class="dash-legend">
+                        <span><i class="dot dot-total"></i> Total Registrado</span>
+                        <span><i class="dot dot-exec"></i> Realizados</span>
+                    </div>
                 </div>
             </div>
 

@@ -24,6 +24,14 @@ function formatarMoeda(valor) {
     return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
+function dentroDoPeriodo(dataIso, inicio, fim) {
+    if (!dataIso) return false;
+    const dataStr = String(dataIso).split('T')[0];
+    if (inicio && dataStr < inicio) return false;
+    if (fim && dataStr > fim) return false;
+    return true;
+}
+
 // Navegação entre abas
 function ativarAba(nomeAba) {
     document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -126,12 +134,17 @@ function preencherSelectsAnimais() {
 // Renderizar Agenda & Atendimentos
 function renderizarTabelaServicos() {
     const tbody = document.getElementById('tabelaServicosBody');
-    const filtrados = filtroStatusAtual === 'Todos'
-        ? listaServicos
-        : listaServicos.filter((s) => s.status === filtroStatusAtual);
+    const dataInicio = document.getElementById('agendaDataInicio').value;
+    const dataFim = document.getElementById('agendaDataFim').value;
+
+    const filtrados = listaServicos.filter((s) => {
+        const passaStatus = filtroStatusAtual === 'Todos' || s.status === filtroStatusAtual;
+        const passaData = dentroDoPeriodo(s.data_servico, dataInicio, dataFim);
+        return passaStatus && passaData;
+    });
 
     if (filtrados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">Nenhum atendimento ou agendamento encontrado neste filtro.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">Nenhum atendimento ou agendamento encontrado neste período/filtro.</td></tr>';
         return;
     }
 
@@ -171,6 +184,14 @@ document.querySelectorAll('.filter-chip').forEach((chip) => {
         filtroStatusAtual = chip.dataset.status;
         renderizarTabelaServicos();
     });
+});
+
+document.getElementById('agendaDataInicio').addEventListener('change', renderizarTabelaServicos);
+document.getElementById('agendaDataFim').addEventListener('change', renderizarTabelaServicos);
+document.getElementById('btnLimparDatasAgenda').addEventListener('click', () => {
+    document.getElementById('agendaDataInicio').value = '';
+    document.getElementById('agendaDataFim').value = '';
+    renderizarTabelaServicos();
 });
 
 async function alterarStatusServico(id, novoStatus) {
@@ -367,10 +388,14 @@ function verHistoricoDirect(animalId) {
 function renderizarDashboard() {
     if (typeof Chart === 'undefined') return;
 
+    const dashInicio = document.getElementById('dashDataInicio').value;
+    const dashFim = document.getElementById('dashDataFim').value;
+    const servicosFiltrados = listaServicos.filter((s) => dentroDoPeriodo(s.data_servico, dashInicio, dashFim));
+
     // 1. Agrupamento por Tipo de Procedimento
     const tiposBase = ['Consulta', 'Exame', 'Cirurgia', 'Vacinação'];
     const resumoTipos = tiposBase.map((tipo) => {
-        const itens = listaServicos.filter((s) => s.tipo_servico === tipo);
+        const itens = servicosFiltrados.filter((s) => s.tipo_servico === tipo);
         const realizados = itens.filter((s) => s.status === 'Realizado');
         const receita = realizados.reduce((acc, s) => acc + (Number(s.valor) || 0), 0);
         return {
@@ -429,7 +454,7 @@ function renderizarDashboard() {
     const especiesUnicas = [...new Set(['Cão', 'Gato', ...listaAnimais.map((a) => a.especie)])];
     const resumoEspecies = especiesUnicas.map((esp) => {
         const pets = listaAnimais.filter((a) => a.especie === esp);
-        const servs = listaServicos.filter((s) => s.animal_especie === esp);
+        const servs = servicosFiltrados.filter((s) => s.animal_especie === esp);
         const execs = servs.filter((s) => s.status === 'Realizado');
         return {
             especie: esp,
@@ -490,7 +515,7 @@ function renderizarDashboard() {
     }
 
     tbodyPacientes.innerHTML = listaAnimais.map((animal) => {
-        const servs = listaServicos.filter((s) => s.animal_id === animal.id);
+        const servs = servicosFiltrados.filter((s) => s.animal_id === animal.id);
         const realizados = servs.filter((s) => s.status === 'Realizado');
         const cancelados = servs.filter((s) => s.status === 'Cancelado').length;
         const pct = servs.length > 0 ? ((realizados.length / servs.length) * 100).toFixed(1) : '0.0';
@@ -515,6 +540,14 @@ function renderizarDashboard() {
         `;
     }).join('');
 }
+
+document.getElementById('dashDataInicio').addEventListener('change', renderizarDashboard);
+document.getElementById('dashDataFim').addEventListener('change', renderizarDashboard);
+document.getElementById('btnLimparDatasDash').addEventListener('click', () => {
+    document.getElementById('dashDataInicio').value = '';
+    document.getElementById('dashDataFim').value = '';
+    renderizarDashboard();
+});
 
 // Inicialização
 carregarDados();
